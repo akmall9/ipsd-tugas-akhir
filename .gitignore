@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Secrets & local config
+.env
+.streamlit/secrets.toml
+
+# Local build/cache artifacts
+spark-warehouse/
+metastore_db/
+derby.log
+*.log
+.ipynb_checkpoints/
+dist/
+*.zip
