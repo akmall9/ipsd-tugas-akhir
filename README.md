@@ -21,7 +21,8 @@ USGS Earthquake REST API (Explicit UTC Window)
 
 ## Deployment Links
 
-- **GitHub Repository:** *(pending repository URL)*
+- **GitHub Repository:** https://github.com/akmall9/ipsd-tugas-akhir
+- **Open ETL Notebook in Google Colab:** https://colab.research.google.com/github/akmall9/ipsd-tugas-akhir/blob/main/notebooks/FinalProject_IPSD_ETL.ipynb
 - **Live Streamlit Community Cloud Dashboard:** *(pending Streamlit Cloud deployment URL)*
 
 ## Repository Structure
