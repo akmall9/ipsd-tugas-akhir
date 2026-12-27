@@ -138,12 +138,18 @@ US_STATE_MAP: dict[str, str] = {
 
 
 def build_spark_session(app_name: str = "IPDS_TimeWindowed_Earthquake_ETL") -> SparkSession:
-    """Create a SparkSession strictly pinned to UTC timezone."""
+    """Create a SparkSession strictly pinned to UTC timezone.
+
+    Uses local[2] to match Google Colab's 2-vCPU free tier and avoid
+    thread exhaustion in containerized environments.
+    """
     spark = (
         SparkSession.builder.appName(app_name)
-        .master("local[*]")
+        .master("local[2]")
         .config("spark.sql.session.timeZone", "UTC")
-        .config("spark.sql.shuffle.partitions", "8")
+        .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.default.parallelism", "2")
+        .config("spark.driver.memory", "1g")
         .config("spark.ui.enabled", "false")
         .getOrCreate()
     )
@@ -185,40 +191,38 @@ def apply_quality_gates(
         F.when(F.col("updated_time_ms").isNotNull(), (F.col("updated_time_ms") / F.lit(1000.0)).cast("timestamp")),
     )
 
-    reasons_array = F.array_remove(
-        F.array(
-            F.when(
-                F.col("event_id").isNull() | (F.trim(F.col("event_id")) == ""),
-                F.lit("MISSING_EVENT_ID"),
-            ),
-            F.when(
-                F.col("latitude").isNull()
-                | F.col("longitude").isNull()
-                | (F.col("latitude") < -90.0)
-                | (F.col("latitude") > 90.0)
-                | (F.col("longitude") < -180.0)
-                | (F.col("longitude") > 180.0),
-                F.lit("INVALID_COORDINATES"),
-            ),
-            F.when(
-                F.col("magnitude").isNull() | (F.col("magnitude") < 0.0),
-                F.lit("INVALID_MAGNITUDE"),
-            ),
-            F.when(
-                F.col("depth_km").isNull() | (F.col("depth_km") < 0.0),
-                F.lit("INVALID_DEPTH"),
-            ),
-            F.when(
-                F.col("event_time_utc").isNull()
-                | (F.col("event_time_utc") < start_ts)
-                | (F.col("event_time_utc") > end_ts),
-                F.lit("OUT_OF_UTC_WINDOW"),
-            ),
+    rejection_reasons_col = F.concat_ws(
+        "|",
+        F.when(
+            F.col("event_id").isNull() | (F.trim(F.col("event_id")) == ""),
+            F.lit("MISSING_EVENT_ID"),
         ),
-        F.lit(None),
+        F.when(
+            F.col("latitude").isNull()
+            | F.col("longitude").isNull()
+            | (F.col("latitude") < -90.0)
+            | (F.col("latitude") > 90.0)
+            | (F.col("longitude") < -180.0)
+            | (F.col("longitude") > 180.0),
+            F.lit("INVALID_COORDINATES"),
+        ),
+        F.when(
+            F.col("magnitude").isNull() | (F.col("magnitude") < 0.0),
+            F.lit("INVALID_MAGNITUDE"),
+        ),
+        F.when(
+            F.col("depth_km").isNull() | (F.col("depth_km") < 0.0),
+            F.lit("INVALID_DEPTH"),
+        ),
+        F.when(
+            F.col("event_time_utc").isNull()
+            | (F.col("event_time_utc") < start_ts)
+            | (F.col("event_time_utc") > end_ts),
+            F.lit("OUT_OF_UTC_WINDOW"),
+        ),
     )
 
-    evaluated = staged.withColumn("rejection_reasons", F.concat_ws("|", reasons_array))
+    evaluated = staged.withColumn("rejection_reasons", rejection_reasons_col)
 
     quarantine_df = (
         evaluated.filter(F.length(F.col("rejection_reasons")) > 0)
