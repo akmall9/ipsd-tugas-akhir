@@ -14,9 +14,9 @@ USGS Earthquake REST API (Explicit UTC Window)
 
 | Member | NIM | GitHub Account | Primary Role | Key Modules & Artifacts |
 | :--- | :--- | :--- | :--- | :--- |
-| **Kemal** | `L200240101` | `akmall9` | **Role 1:** Ingestion & Time-Window Engineer | `src/config.py`, `src/ingestion/usgs_client.py`, `tests/test_ingestion_boundaries.py`, Colab Sections 1–2 |
-| **Naufal** | `L200240263` | `l200240263-cell` | **Role 2:** Spark & Warehouse Engineer | `sql/schema.sql`, `src/spark/transformer.py`, `src/warehouse/postgres_loader.py`, `src/pipeline.py`, `tests/test_spark_quality_and_idempotency.py`, Colab Sections 3–5 |
-| **Alfin** | `L200240088` | `l200240088-creator` | **Role 3:** Dashboard & Cloud Deployment Engineer | `app.py`, `requirements.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`, `docs/DEPLOYMENT_GUIDE.md` |
+| **Ahsanu Amal** | `L200240101` | `akmall9` | **Role 1:** Ingestion & Time-Window Engineer | `src/config.py`, `src/ingestion/usgs_client.py`, `tests/test_ingestion_boundaries.py`, Colab Sections 1–2 |
+| **Muhammad Naufal Santoso** | `L200240263` | `l200240263-cell` | **Role 2:** Spark & Warehouse Engineer | `sql/schema.sql`, `src/spark/transformer.py`, `src/warehouse/postgres_loader.py`, `src/pipeline.py`, `tests/test_spark_quality_and_idempotency.py`, Colab Sections 3–5 |
+| **Alfin Ditya Mu’izz** | `L200240088` | `l200240088-creator` | **Role 3:** Dashboard & Cloud Deployment Engineer | `app.py`, `requirements.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`, `docs/DEPLOYMENT_GUIDE.md` |
 | **All Members** | All | All | **Role 4:** Architecture, QA & Reporting Lead | `notebooks/FinalProject_IPSD_ETL.ipynb`, `docs/architecture_diagram.png`, QA tests, `report/Report_FinalProject_IPSD_GroupX.pdf` |
 
 ## Deployment Links

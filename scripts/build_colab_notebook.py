@@ -44,9 +44,9 @@ def build_notebook() -> nbf.NotebookNode:
 ### Team & Individual Role Attribution
 | Member | NIM | GitHub Account | Primary Role | Notebook Sections |
 | :--- | :--- | :--- | :--- | :--- |
-| **Kemal** | `L200240101` | `akmall9` | **Role 1:** Ingestion & Time-Window Engineer | Sections 1–2 (Config, UTC Chunking, Adaptive Bisection, Resilient API Extraction & JSON Flattening) |
-| **Naufal** | `L200240263` | `l200240263-cell` | **Role 2:** Spark & Warehouse Engineer | Sections 3–5 (Explicit Spark Schema, Quality Gate Quarantine, Feature Engineering, Aggregations, DDL & Idempotent UPSERT) |
-| **Alfin** | `L200240088` | `l200240088-creator` | **Role 3:** Dashboard & Cloud Deployment Engineer | Section 6 (`app.py`, Streamlit Secrets, Filter QA) & Cloud Deployment |
+| **Ahsanu Amal** | `L200240101` | `akmall9` | **Role 1:** Ingestion & Time-Window Engineer | Sections 1–2 (Config, UTC Chunking, Adaptive Bisection, Resilient API Extraction & JSON Flattening) |
+| **Muhammad Naufal Santoso** | `L200240263` | `l200240263-cell` | **Role 2:** Spark & Warehouse Engineer | Sections 3–5 (Explicit Spark Schema, Quality Gate Quarantine, Feature Engineering, Aggregations, DDL & Idempotent UPSERT) |
+| **Alfin Ditya Mu’izz** | `L200240088` | `l200240088-creator` | **Role 3:** Dashboard & Cloud Deployment Engineer | Section 6 (`app.py`, Streamlit Secrets, Filter QA) & Cloud Deployment |
 | **All Members** | All | All | **Role 4:** Architecture, QA & Reporting Lead | Sections 6–7 (Idempotency Re-Run QA, UTC Boundary Checks, Deep Domain Analytics & Final Report) |
 """
         )

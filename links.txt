@@ -2,10 +2,10 @@ IPDS Final Project: Time-Windowed Cloud Data Platform
 =====================================================
 
 Team Members:
-- Kemal  (L200240101) - GitHub: https://github.com/akmall9             (Role 1: Ingestion & Time-Window Engineer)
-- Naufal (L200240263) - GitHub: https://github.com/l200240263-cell     (Role 2: Spark & Warehouse Engineer)
-- Alfin  (L200240088) - GitHub: https://github.com/l200240088-creator  (Role 3: Dashboard & Cloud Deployment Engineer)
-- All Members                                                          (Role 4: Architecture, QA & Reporting Lead)
+- Ahsanu Amal             (L200240101) - GitHub: https://github.com/akmall9             (Role 1: Ingestion & Time-Window Engineer)
+- Muhammad Naufal Santoso (L200240263) - GitHub: https://github.com/l200240263-cell     (Role 2: Spark & Warehouse Engineer)
+- Alfin Ditya Mu’izz      (L200240088) - GitHub: https://github.com/l200240088-creator  (Role 3: Dashboard & Cloud Deployment Engineer)
+- All Members                                                                           (Role 4: Architecture, QA & Reporting Lead)
 
 Deployment Links:
 - GitHub Repository URL        : https://github.com/akmall9/ipsd-tugas-akhir
