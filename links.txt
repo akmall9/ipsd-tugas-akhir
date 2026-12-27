@@ -1,0 +1,13 @@
+IPDS Final Project: Time-Windowed Cloud Data Platform
+=====================================================
+
+Team Members:
+- Kemal  (L200240101) - GitHub: https://github.com/akmall9             (Role 1: Ingestion & Time-Window Engineer)
+- Naufal (L200240263) - GitHub: https://github.com/l200240263-cell     (Role 2: Spark & Warehouse Engineer)
+- Alfin  (L200240088) - GitHub: https://github.com/l200240088-creator  (Role 3: Dashboard & Cloud Deployment Engineer)
+- All Members                                                          (Role 4: Architecture, QA & Reporting Lead)
+
+Deployment Links (update once pushed & deployed):
+- GitHub Repository URL        : <PENDING_GITHUB_REPO_URL>
+- Streamlit Community Cloud URL: <PENDING_STREAMLIT_CLOUD_URL>
+- USGS API Data Window (UTC)   : 2026-12-01T00:00:00Z to 2026-12-12T23:59:59Z
