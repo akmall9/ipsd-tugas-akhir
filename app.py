@@ -139,7 +139,7 @@ def render_dashboard() -> None:
 
     with st.sidebar:
         st.header("🎛️ Analytical Filters")
-        if st.button("🔄 Refresh Warehouse Cache", use_container_width=True):
+        if st.button("🔄 Refresh Warehouse Cache", width="stretch"):
             st.cache_data.clear()
             st.rerun()
 
@@ -375,7 +375,7 @@ def render_dashboard() -> None:
         )
         fig_daily.update_yaxes(title_text="Event Count", secondary_y=False)
         fig_daily.update_yaxes(title_text="Max Magnitude", secondary_y=True)
-        st.plotly_chart(fig_daily, use_container_width=True)
+        st.plotly_chart(fig_daily, width="stretch")
 
         c1, c2 = st.columns(2)
         with c1:
@@ -394,7 +394,7 @@ def render_dashboard() -> None:
                 labels={"event_hour_utc": "UTC Hour", "event_count": "Events", "avg_magnitude": "Avg Mag"},
             )
             fig_hour.update_xaxes(dtick=2)
-            st.plotly_chart(fig_hour, use_container_width=True)
+            st.plotly_chart(fig_hour, width="stretch")
 
         with c2:
             dow = (
@@ -412,7 +412,7 @@ def render_dashboard() -> None:
                 title="Events by Day of Week (UTC)",
                 labels={"day_of_week": "Day of Week", "event_count": "Events", "avg_magnitude": "Avg Mag"},
             )
-            st.plotly_chart(fig_dow, use_container_width=True)
+            st.plotly_chart(fig_dow, width="stretch")
 
     # ---------------- TAB 2: MAGNITUDE, DEPTH & RISK ----------------
     with tab_risk:
@@ -437,7 +437,7 @@ def render_dashboard() -> None:
                 labels={"magnitude_category": "Magnitude Tier", "event_count": "Events"},
             )
             fig_mag.update_layout(showlegend=False)
-            st.plotly_chart(fig_mag, use_container_width=True)
+            st.plotly_chart(fig_mag, width="stretch")
 
         with r2:
             depth_dist = (
@@ -464,7 +464,7 @@ def render_dashboard() -> None:
                 labels={"depth_category": "Depth Zone", "event_count": "Events"},
             )
             fig_depth.update_layout(showlegend=False)
-            st.plotly_chart(fig_depth, use_container_width=True)
+            st.plotly_chart(fig_depth, width="stretch")
 
         # Cross-dimensional analysis: Depth vs Magnitude vs Significance & Tsunami
         scatter_df = filtered.copy()
@@ -483,7 +483,7 @@ def render_dashboard() -> None:
             labels={"depth_km": "Depth (km)", "magnitude": "Magnitude", "depth_category": "Depth Zone"},
             height=440,
         )
-        st.plotly_chart(fig_scatter, use_container_width=True)
+        st.plotly_chart(fig_scatter, width="stretch")
 
         st.subheader("Depth Zone vs. Severity & Tsunami Summary")
         st.dataframe(
@@ -496,7 +496,7 @@ def render_dashboard() -> None:
                     "tsunami_count": "Tsunami Flags",
                 }
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -531,7 +531,7 @@ def render_dashboard() -> None:
             height=500,
         )
         fig_map.update_geos(showcountries=True, countrycolor="#cbd5e1", showcoastlines=True, coastlinecolor="#94a3b8")
-        st.plotly_chart(fig_map, use_container_width=True)
+        st.plotly_chart(fig_map, width="stretch")
 
         geo_rank = (
             filtered.groupby(["country_region", "region_type"], as_index=False)
@@ -564,13 +564,13 @@ def render_dashboard() -> None:
                 },
                 height=460,
             )
-            st.plotly_chart(fig_geo, use_container_width=True)
+            st.plotly_chart(fig_geo, width="stretch")
 
         with g2:
             st.subheader("Regional Seismic Breakdown")
             st.dataframe(
                 geo_rank.head(25).round(2),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 height=420,
             )
@@ -621,7 +621,7 @@ def render_dashboard() -> None:
         ]
         st.dataframe(
             explorer_df[display_cols].head(1000),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={"url": st.column_config.LinkColumn("USGS Page", display_text="Open")},
         )
@@ -640,7 +640,7 @@ def render_dashboard() -> None:
         if audit.empty:
             st.info("No pipeline run audit entries recorded yet.")
         else:
-            st.dataframe(audit, use_container_width=True, hide_index=True)
+            st.dataframe(audit, width="stretch", hide_index=True)
 
         st.subheader("Data Quality Quarantine Breakdown (`quarantine_earthquakes`)")
         if quarantine.empty:
@@ -666,19 +666,19 @@ def render_dashboard() -> None:
                     title="Records Rejected per Quality Gate Rule",
                 )
                 fig_q.update_layout(showlegend=False)
-                st.plotly_chart(fig_q, use_container_width=True)
+                st.plotly_chart(fig_q, width="stretch")
             with q2:
                 st.caption("Sample Quarantined Records (latest runs)")
-                st.dataframe(quarantine.head(100), use_container_width=True, hide_index=True, height=360)
+                st.dataframe(quarantine.head(100), width="stretch", hide_index=True, height=360)
 
         st.subheader("Pre-Aggregated Warehouse Summary Tables")
         s1, s2 = st.columns(2)
         with s1:
             st.caption("`agg_magnitude_summary`")
-            st.dataframe(data["agg_mag"], use_container_width=True, hide_index=True)
+            st.dataframe(data["agg_mag"], width="stretch", hide_index=True)
         with s2:
             st.caption("`agg_depth_summary`")
-            st.dataframe(data["agg_depth"], use_container_width=True, hide_index=True)
+            st.dataframe(data["agg_depth"], width="stretch", hide_index=True)
 
 
 if __name__ == "__main__":
