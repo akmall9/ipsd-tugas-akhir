@@ -84,7 +84,7 @@ def generate_diagram() -> None:
         0.24,
         box_w,
         0.61,
-        "1. UTC Ingestion\n(Role 1: Kemal)",
+        "1. UTC Ingestion\n(Role 1: Ahsanu Amal)",
         [
             "USGS FDSN Event API",
             "Explicit UTC ISO-8601:",
@@ -108,7 +108,7 @@ def generate_diagram() -> None:
         0.24,
         box_w,
         0.61,
-        "2. PySpark ETL\n(Role 2: Naufal)",
+        "2. PySpark ETL\n(Role 2: M. Naufal S.)",
         [
             "Google Colab Runtime",
             "Session TZ pinned UTC",
@@ -156,7 +156,7 @@ def generate_diagram() -> None:
         0.24,
         box_w,
         0.61,
-        "4. Cloud Dashboard\n(Role 3: Alfin)",
+        "4. Cloud Dashboard\n(Role 3: Alfin Ditya M.)",
         [
             "GitHub Repo (3 SSH)",
             "Streamlit Cloud Host",
@@ -213,7 +213,7 @@ def generate_diagram() -> None:
     ax.text(
         0.5,
         0.165,
-        "Security, Governance & Quality Assurance Layer (Role 4 — Joint Team: Kemal, Naufal, Alfin)",
+        "Security, Governance & Quality Assurance Layer (Role 4 — Joint Team: Ahsanu Amal, Muhammad Naufal Santoso, Alfin Ditya Mu’izz)",
         ha="center",
         va="top",
         fontsize=9.5,
