@@ -57,6 +57,14 @@ USGS Earthquake REST API (Explicit UTC Window)
     └── package_submission.sh
 ```
 
+## Running the ETL in Google Colab (Recommended Cloud Workflow)
+
+`notebooks/FinalProject_IPSD_ETL.ipynb` is **100% self-contained** (auto-installs `pyspark` & `psycopg2-binary` and embeds the full Role 1 + Role 2 pipeline & SQL DDL):
+
+1. Open `notebooks/FinalProject_IPSD_ETL.ipynb` in [Google Colab](https://colab.research.google.com/) (via **Upload** or **GitHub → Open in Colab** once pushed).
+2. Open the **Secrets (🔑)** sidebar in Colab, add `DATABASE_URL` with your **Supabase IPv4 Session Pooler URI** (port `5432`), and toggle **Notebook access ON**.
+3. Click **Runtime → Run all** to execute the 12-day UTC ingestion, PySpark quality gates, Supabase UPSERT, and automated idempotency re-run verification.
+
 ## Quick Start (Local or Supabase)
 
 1. Configure `DATABASE_URL` in `.env` (or `.streamlit/secrets.toml` / Colab Secrets):
