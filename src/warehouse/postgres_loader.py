@@ -24,10 +24,10 @@ DEFAULT_SCHEMA_PATH = Path(__file__).resolve().parents[2] / "sql" / "schema.sql"
 
 
 def get_connection(database_url: str):
-    """Open a PostgreSQL connection compatible with Supabase IPv4 Session Pooler."""
+    """Open a PostgreSQL connection pinned to UTC, compatible with Supabase IPv4 Session Pooler."""
     if not database_url:
         raise ValueError("DATABASE_URL is required to connect to PostgreSQL/Supabase.")
-    kwargs: dict[str, Any] = {"connect_timeout": 15}
+    kwargs: dict[str, Any] = {"connect_timeout": 15, "options": "-c timezone=UTC"}
     if "supabase.com" in database_url and "sslmode=" not in database_url:
         kwargs["sslmode"] = "require"
     return psycopg2.connect(database_url, **kwargs)
@@ -42,8 +42,26 @@ def apply_schema(conn, schema_path: Path = DEFAULT_SCHEMA_PATH) -> None:
 
 
 def _df_to_tuples(df: DataFrame, columns: list[str]) -> list[tuple[Any, ...]]:
-    """Collect a Spark DataFrame as clean Python tuples for psycopg2 batching."""
-    rows = df.select(*columns).collect()
+    """Collect a Spark DataFrame as clean Python tuples for psycopg2 batching.
+
+    Timestamp columns are serialized directly to ISO-8601 UTC strings ('...Z')
+    inside Spark (whose session timezone is pinned to UTC) before .collect(),
+    eliminating Python/OS local-timezone drift (e.g. WIB +07:00) completely.
+    """
+    from pyspark.sql import functions as F
+    from pyspark.sql.types import TimestampType
+
+    select_exprs = []
+    schema_map = {field.name: field.dataType for field in df.schema.fields}
+    for c in columns:
+        if isinstance(schema_map.get(c), TimestampType):
+            select_exprs.append(
+                F.date_format(F.col(c), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").alias(c)
+            )
+        else:
+            select_exprs.append(F.col(c))
+
+    rows = df.select(*select_exprs).collect()
     return [tuple(r[c] for c in columns) for r in rows]
 
 
@@ -453,8 +471,8 @@ def verify_warehouse_integrity(conn) -> dict[str, Any]:
         "agg_temporal_hourly_rows": "SELECT COUNT(*) FROM agg_temporal_hourly",
         "agg_geography_summary_rows": "SELECT COUNT(*) FROM agg_geography_summary",
         "pipeline_run_audit_rows": "SELECT COUNT(*) FROM pipeline_run_audit",
-        "min_event_time_utc": "SELECT MIN(event_time_utc)::TEXT FROM fact_earthquakes",
-        "max_event_time_utc": "SELECT MAX(event_time_utc)::TEXT FROM fact_earthquakes",
+        "min_event_time_utc": "SELECT TO_CHAR(MIN(event_time_utc) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') FROM fact_earthquakes",
+        "max_event_time_utc": "SELECT TO_CHAR(MAX(event_time_utc) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') FROM fact_earthquakes",
     }
     results: dict[str, Any] = {}
     with conn.cursor() as cur:
