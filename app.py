@@ -1,7 +1,8 @@
 """Interactive Seismic Analytics Dashboard (Streamlit Community Cloud).
 
-Authored by: Alfin (l200240088-creator / L200240088)
+Authored by: Alfin Ditya Mu’izz (l200240088-creator / L200240088)
 Role 3: Dashboard & Cloud Deployment Engineer
+Team: Ahsanu Amal, Muhammad Naufal Santoso, Alfin Ditya Mu’izz
 
 Connects securely to Supabase PostgreSQL via IPv4 Session Pooler (Streamlit Secrets)
 or local DATABASE_URL fallback, with TTL caching and rich multi-dimensional filters.
@@ -253,6 +254,19 @@ def render_dashboard() -> None:
             "Event Type",
             options=all_event_types,
             default=all_event_types,
+        )
+
+        st.divider()
+        st.markdown(
+            """
+            **👥 Team Credits (IPDS)**
+            - **Ahsanu Amal** (`L200240101`)  
+              *Role 1: Ingestion & Time-Window*
+            - **Muhammad Naufal Santoso** (`L200240263`)  
+              *Role 2: Spark & Warehouse*
+            - **Alfin Ditya Mu’izz** (`L200240088`)  
+              *Role 3: Dashboard & Cloud*
+            """
         )
 
     # ======================== APPLY FILTERS ========================
@@ -679,6 +693,34 @@ def render_dashboard() -> None:
         with s2:
             st.caption("`agg_depth_summary`")
             st.dataframe(data["agg_depth"], width="stretch", hide_index=True)
+
+    # ======================== TEAM CREDITS FOOTER ========================
+    st.divider()
+    st.subheader("👥 Project Credits — Infrastructure and Platforms Data Science (IPDS)")
+    c_m1, c_m2, c_m3 = st.columns(3)
+    with c_m1:
+        st.markdown(
+            "**Ahsanu Amal** (`L200240101`)  \n"
+            "Role 1: Ingestion & Time-Window Engineer  \n"
+            "[GitHub: @akmall9](https://github.com/akmall9)"
+        )
+    with c_m2:
+        st.markdown(
+            "**Muhammad Naufal Santoso** (`L200240263`)  \n"
+            "Role 2: Spark & Warehouse Engineer  \n"
+            "[GitHub: @l200240263-cell](https://github.com/l200240263-cell)"
+        )
+    with c_m3:
+        st.markdown(
+            "**Alfin Ditya Mu’izz** (`L200240088`)  \n"
+            "Role 3: Dashboard & Cloud Deployment Engineer  \n"
+            "[GitHub: @l200240088-creator](https://github.com/l200240088-creator)"
+        )
+    st.caption(
+        "Role 4 (Architecture, QA & Reporting Lead): Joint Team • "
+        "Course: Infrastructure and Platforms Data Science (IPDS) — Lecturer: Reinal Ariyuda • "
+        "Source: USGS Earthquake API"
+    )
 
 
 if __name__ == "__main__":
