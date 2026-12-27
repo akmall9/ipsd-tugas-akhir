@@ -131,18 +131,98 @@ def load_warehouse_data() -> dict[str, pd.DataFrame]:
     return data
 
 
+def _apply_theme(dark_mode: bool) -> None:
+    """Inject cohesive Dark/Light CSS for Streamlit shell, sidebar, and KPI cards."""
+    if dark_mode:
+        bg = "#0f172a"
+        sidebar_bg = "#1e293b"
+        card_bg = "#1e293b"
+        border = "#334155"
+        text = "#f8fafc"
+        muted = "#94a3b8"
+        accent = "#38bdf8"
+    else:
+        bg = "#ffffff"
+        sidebar_bg = "#f1f5f9"
+        card_bg = "#f8fafc"
+        border = "#cbd5e1"
+        text = "#0f172a"
+        muted = "#475569"
+        accent = "#2563eb"
+
+    st.markdown(
+        f"""
+        <style>
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+            background-color: {bg};
+            color: {text};
+        }}
+        [data-testid="stSidebar"] {{
+            background-color: {sidebar_bg};
+            border-right: 1px solid {border};
+        }}
+        [data-testid="stSidebar"] * {{
+            color: {text};
+        }}
+        [data-testid="stMetric"] {{
+            background-color: {card_bg};
+            border: 1px solid {border};
+            border-radius: 10px;
+            padding: 12px 16px;
+        }}
+        [data-testid="stMetricLabel"] p, .stCaption, [data-testid="stCaptionContainer"] {{
+            color: {muted} !important;
+        }}
+        h1, h2, h3, h4, p, label {{
+            color: {text};
+        }}
+        a {{
+            color: {accent} !important;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _style_plotly(fig: go.Figure, dark_mode: bool) -> go.Figure:
+    """Apply consistent dark/light theme styling to every Plotly chart."""
+    if dark_mode:
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(15,23,42,0.5)",
+            font=dict(color="#f8fafc"),
+        )
+        fig.update_xaxes(gridcolor="#334155", zerolinecolor="#475569")
+        fig.update_yaxes(gridcolor="#334155", zerolinecolor="#475569")
+    else:
+        fig.update_layout(
+            template="plotly_white",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(255,255,255,1)",
+            font=dict(color="#0f172a"),
+        )
+        fig.update_xaxes(gridcolor="#e2e8f0", zerolinecolor="#cbd5e1")
+        fig.update_yaxes(gridcolor="#e2e8f0", zerolinecolor="#cbd5e1")
+    return fig
+
+
 def render_dashboard() -> None:
+    with st.sidebar:
+        st.header("🎛️ Analytical Filters")
+        dark_mode = st.toggle("🌙 Dark Mode", value=True)
+        if st.button("🔄 Refresh Warehouse Cache", width="stretch"):
+            st.cache_data.clear()
+            st.rerun()
+
+    _apply_theme(dark_mode)
+
     st.title("🌍 Time-Windowed Seismic Cloud Data Platform")
     st.caption(
         "IPDS Final Project • UTC Windowed USGS API → PySpark Quality Gates → "
         "Supabase PostgreSQL (IPv4 Session Pooler) → Streamlit Community Cloud"
     )
-
-    with st.sidebar:
-        st.header("🎛️ Analytical Filters")
-        if st.button("🔄 Refresh Warehouse Cache", width="stretch"):
-            st.cache_data.clear()
-            st.rerun()
 
     try:
         data = load_warehouse_data()
@@ -389,7 +469,7 @@ def render_dashboard() -> None:
         )
         fig_daily.update_yaxes(title_text="Event Count", secondary_y=False)
         fig_daily.update_yaxes(title_text="Max Magnitude", secondary_y=True)
-        st.plotly_chart(fig_daily, width="stretch")
+        st.plotly_chart(_style_plotly(fig_daily, dark_mode), width="stretch")
 
         c1, c2 = st.columns(2)
         with c1:
@@ -408,7 +488,7 @@ def render_dashboard() -> None:
                 labels={"event_hour_utc": "UTC Hour", "event_count": "Events", "avg_magnitude": "Avg Mag"},
             )
             fig_hour.update_xaxes(dtick=2)
-            st.plotly_chart(fig_hour, width="stretch")
+            st.plotly_chart(_style_plotly(fig_hour, dark_mode), width="stretch")
 
         with c2:
             dow = (
@@ -426,7 +506,7 @@ def render_dashboard() -> None:
                 title="Events by Day of Week (UTC)",
                 labels={"day_of_week": "Day of Week", "event_count": "Events", "avg_magnitude": "Avg Mag"},
             )
-            st.plotly_chart(fig_dow, width="stretch")
+            st.plotly_chart(_style_plotly(fig_dow, dark_mode), width="stretch")
 
     # ---------------- TAB 2: MAGNITUDE, DEPTH & RISK ----------------
     with tab_risk:
@@ -451,7 +531,7 @@ def render_dashboard() -> None:
                 labels={"magnitude_category": "Magnitude Tier", "event_count": "Events"},
             )
             fig_mag.update_layout(showlegend=False)
-            st.plotly_chart(fig_mag, width="stretch")
+            st.plotly_chart(_style_plotly(fig_mag, dark_mode), width="stretch")
 
         with r2:
             depth_dist = (
@@ -478,7 +558,7 @@ def render_dashboard() -> None:
                 labels={"depth_category": "Depth Zone", "event_count": "Events"},
             )
             fig_depth.update_layout(showlegend=False)
-            st.plotly_chart(fig_depth, width="stretch")
+            st.plotly_chart(_style_plotly(fig_depth, dark_mode), width="stretch")
 
         # Cross-dimensional analysis: Depth vs Magnitude vs Significance & Tsunami
         scatter_df = filtered.copy()
@@ -497,7 +577,7 @@ def render_dashboard() -> None:
             labels={"depth_km": "Depth (km)", "magnitude": "Magnitude", "depth_category": "Depth Zone"},
             height=440,
         )
-        st.plotly_chart(fig_scatter, width="stretch")
+        st.plotly_chart(_style_plotly(fig_scatter, dark_mode), width="stretch")
 
         st.subheader("Depth Zone vs. Severity & Tsunami Summary")
         st.dataframe(
@@ -544,8 +624,32 @@ def render_dashboard() -> None:
             title=f"Interactive Global Epicenter Map ({filtered_count:,} Filtered Events)",
             height=500,
         )
-        fig_map.update_geos(showcountries=True, countrycolor="#cbd5e1", showcoastlines=True, coastlinecolor="#94a3b8")
-        st.plotly_chart(fig_map, width="stretch")
+        if dark_mode:
+            fig_map.update_geos(
+                showland=True,
+                landcolor="#1e293b",
+                showocean=True,
+                oceancolor="#0b1220",
+                lakecolor="#0b1220",
+                bgcolor="rgba(0,0,0,0)",
+                showcountries=True,
+                countrycolor="#475569",
+                showcoastlines=True,
+                coastlinecolor="#64748b",
+            )
+        else:
+            fig_map.update_geos(
+                showland=True,
+                landcolor="#f8fafc",
+                showocean=True,
+                oceancolor="#e0f2fe",
+                bgcolor="rgba(0,0,0,0)",
+                showcountries=True,
+                countrycolor="#cbd5e1",
+                showcoastlines=True,
+                coastlinecolor="#94a3b8",
+            )
+        st.plotly_chart(_style_plotly(fig_map, dark_mode), width="stretch")
 
         geo_rank = (
             filtered.groupby(["country_region", "region_type"], as_index=False)
@@ -578,7 +682,7 @@ def render_dashboard() -> None:
                 },
                 height=460,
             )
-            st.plotly_chart(fig_geo, width="stretch")
+            st.plotly_chart(_style_plotly(fig_geo, dark_mode), width="stretch")
 
         with g2:
             st.subheader("Regional Seismic Breakdown")
@@ -680,7 +784,7 @@ def render_dashboard() -> None:
                     title="Records Rejected per Quality Gate Rule",
                 )
                 fig_q.update_layout(showlegend=False)
-                st.plotly_chart(fig_q, width="stretch")
+                st.plotly_chart(_style_plotly(fig_q, dark_mode), width="stretch")
             with q2:
                 st.caption("Sample Quarantined Records (latest runs)")
                 st.dataframe(quarantine.head(100), width="stretch", hide_index=True, height=360)
